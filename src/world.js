@@ -465,7 +465,7 @@ export class World {
     this.water = waterMesh;
 
     // Grass landmass under the city
-    const landMat = new THREE.MeshLambertMaterial({ map: this.tex.grass });
+    const landMat = new THREE.MeshStandardMaterial({ map: this.tex.grass, roughness: 0.96, metalness: 0.0 });
     const landMesh = new THREE.Mesh(new THREE.PlaneGeometry(land * 2, land * 2), landMat);
     landMesh.rotation.x = -Math.PI / 2;
     landMesh.position.y = -0.08;
@@ -474,7 +474,7 @@ export class World {
 
     // Beach strip on the east side
     const beachW = land - half;
-    const sandMat = new THREE.MeshLambertMaterial({ map: this.tex.sand });
+    const sandMat = new THREE.MeshStandardMaterial({ map: this.tex.sand, roughness: 0.86, metalness: 0.0 });
     const beach = new THREE.Mesh(new THREE.PlaneGeometry(beachW, land * 2), sandMat);
     beach.rotation.x = -Math.PI / 2;
     beach.position.set(half + beachW / 2, 0.03, 0);
@@ -489,7 +489,7 @@ export class World {
     this.roadTex.offset.set(0.5, 0.5);
     this.roadTex.colorSpace = THREE.SRGBColorSpace;
     this.roadTex.anisotropy = 8;
-    const roadMat = new THREE.MeshLambertMaterial({ map: this.roadTex, emissive: new THREE.Color(0x2a3040), emissiveIntensity: 0 });
+    const roadMat = new THREE.MeshStandardMaterial({ map: this.roadTex, color: 0x9aa0a8, roughness: 0.72, metalness: 0.02, emissive: new THREE.Color(0x121820), emissiveIntensity: 0.12 });
     this.roadMat = roadMat;
     const roads = new THREE.Mesh(new THREE.PlaneGeometry(half * 2, half * 2), roadMat);
     roads.rotation.x = -Math.PI / 2;
@@ -509,7 +509,7 @@ export class World {
         sidewalkGeos.push(g);
       }
     }
-    this.sidewalkMat = new THREE.MeshLambertMaterial({ map: this.tex.sidewalk, emissive: new THREE.Color(0x2a3040), emissiveIntensity: 0 });
+    this.sidewalkMat = new THREE.MeshStandardMaterial({ map: this.tex.sidewalk, color: 0xb6b5ae, roughness: 0.88, metalness: 0.0, emissive: new THREE.Color(0x11151b), emissiveIntensity: 0.08 });
     const sw = new THREE.Mesh(mergeGeometries(sidewalkGeos), this.sidewalkMat);
     sw.receiveShadow = true;
     this.scene.add(sw);
@@ -562,12 +562,14 @@ export class World {
       const merged = mergeGeometries(geos);
       const fac = makeFacade(STYLES[key]);
       this['facade_' + key] = fac;
-      const mat = new THREE.MeshLambertMaterial({
+      const mat = new THREE.MeshStandardMaterial({
         map: fac.map,
         emissiveMap: fac.emissiveMap,
         emissive: new THREE.Color(0xffd9a0),
         emissiveIntensity: 0,
         vertexColors: true,
+        roughness: 0.58,
+        metalness: 0.08,
       });
       const mesh = new THREE.Mesh(merged, mat);
       mesh.castShadow = true;
@@ -578,7 +580,7 @@ export class World {
     }
 
     if (roofGeos.length) {
-      const roofMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+      const roofMat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.78, metalness: 0.06 });
       const roofMesh = new THREE.Mesh(mergeGeometries(roofGeos), roofMat);
       roofMesh.castShadow = true;
       roofMesh.receiveShadow = true;
@@ -820,7 +822,7 @@ export class World {
     const sun = new THREE.DirectionalLight(0xfff0d0, 2.1);
     sun.position.set(80, 120, 60);
     sun.castShadow = this.quality !== 'low';
-    const size = this.quality === 'high' ? 2048 : 1024;
+    const size = this.quality === 'high' ? 4096 : 2048;
     sun.shadow.mapSize.set(size, size);
     const d = 90;
     sun.shadow.camera.left = -d;

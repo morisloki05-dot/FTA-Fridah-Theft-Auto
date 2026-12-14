@@ -70,6 +70,12 @@ function coloredCylZ(r, len, x, y, z, color, seg = 8) {
   return paint(g, color);
 }
 
+function coloredCapsule(r, len, x, y, z, color, caps = 3, seg = 10) {
+  const g = new THREE.CapsuleGeometry(r, len, caps, seg);
+  g.translate(x, y, z);
+  return paint(g, color);
+}
+
 function addBumpers(parts, s, g, o = {}) {
   const L = s.len, W = s.wid;
   const y = o.y ?? g + 0.12;
@@ -714,7 +720,7 @@ function wheelGeometryFor(r, w) {
 }
 
 function wheelMaterial() {
-  if (!WHEEL_MAT) WHEEL_MAT = new THREE.MeshLambertMaterial({ vertexColors: true });
+  if (!WHEEL_MAT) WHEEL_MAT = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.34, metalness: 0.42 });
   return WHEEL_MAT;
 }
 
@@ -723,12 +729,12 @@ let PED_GEO = null;
 function pedGeometry() {
   if (PED_GEO) return PED_GEO;
   const parts = [
-    coloredBox(0.17, 0.82, 0.19, -0.13, 0.41, 0, 0x2b3048),
-    coloredBox(0.17, 0.82, 0.19, 0.13, 0.41, 0, 0x2b3048),
-    coloredBox(0.46, 0.62, 0.28, 0, 1.12, 0, 0xffffff),
-    coloredBox(0.14, 0.58, 0.16, -0.3, 1.12, 0, 0xffffff),
-    coloredBox(0.14, 0.58, 0.16, 0.3, 1.12, 0, 0xffffff),
-    coloredBox(0.25, 0.27, 0.25, 0, 1.58, 0, 0xc99a76),
+    coloredCapsule(0.12, 0.48, -0.13, 0.34, 0, 0x263044),
+    coloredCapsule(0.12, 0.48, 0.13, 0.34, 0, 0x263044),
+    coloredCapsule(0.27, 0.42, 0, 1.03, 0, 0xffffff),
+    coloredCapsule(0.075, 0.38, -0.31, 1.06, 0, 0xffffff),
+    coloredCapsule(0.075, 0.38, 0.31, 1.06, 0, 0xffffff),
+    paint(new THREE.SphereGeometry(0.19, 12, 8).translate(0, 1.57, 0), 0xc99a76),
   ];
   PED_GEO = mergeGeometries(parts);
   return PED_GEO;
@@ -770,7 +776,7 @@ export class Car {
 
     this.group = new THREE.Group();
     const bodyGeo = carBodyGeometry(v.id, this.color);
-    this.bodyMat = new THREE.MeshLambertMaterial({ vertexColors: true });
+    this.bodyMat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.22, metalness: 0.28, clearcoat: 0.62, clearcoatRoughness: 0.12, reflectivity: 0.72 });
     this.body = new THREE.Mesh(bodyGeo, this.bodyMat);
     this.body.castShadow = true;
     this.body.receiveShadow = true;
@@ -806,7 +812,7 @@ export class Car {
     this.group.add(this.frontWheels, this.rearWheels);
 
     if (this.isPolice) {
-      this.lightBarMat = new THREE.MeshLambertMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 2 });
+      this.lightBarMat = new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0xff0000, emissiveIntensity: 3.2, roughness: 0.16, metalness: 0.15 });
       const bar = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.14, 0.3), this.lightBarMat);
       bar.position.set(0, s.height + 0.1, -0.3);
       this.group.add(bar);
@@ -955,7 +961,7 @@ export class PedManager {
     this.peds = [];
     this.mesh = new THREE.InstancedMesh(
       pedGeometry(),
-      new THREE.MeshLambertMaterial({ vertexColors: true }),
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.72, metalness: 0.02 }),
       max
     );
     this.mesh.castShadow = true;

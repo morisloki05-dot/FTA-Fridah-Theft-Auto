@@ -4,7 +4,25 @@ import { clamp, damp, lerp, rand, wrapAngle } from './utils.js';
 function box(w, h, d, color) {
   const m = new THREE.Mesh(
     new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshLambertMaterial({ color })
+    new THREE.MeshStandardMaterial({ color, roughness: 0.7, metalness: 0.02 })
+  );
+  m.castShadow = true;
+  return m;
+}
+
+function capsule(radius, length, color) {
+  const m = new THREE.Mesh(
+    new THREE.CapsuleGeometry(radius, length, 4, 10),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.72, metalness: 0.01 })
+  );
+  m.castShadow = true;
+  return m;
+}
+
+function sphere(radius, color) {
+  const m = new THREE.Mesh(
+    new THREE.SphereGeometry(radius, 16, 12),
+    new THREE.MeshStandardMaterial({ color, roughness: 0.58, metalness: 0.0 })
   );
   m.castShadow = true;
   return m;
@@ -42,41 +60,42 @@ export class Player {
     const jacket = 0xc4342f;
     const pants = 0x2b3550;
 
-    this.torso = box(0.52, 0.62, 0.3, jacket);
+    this.torso = capsule(0.27, 0.38, jacket);
     this.torso.position.y = 1.16;
     g.add(this.torso);
 
-    this.head = box(0.27, 0.29, 0.27, skin);
+    this.head = sphere(0.2, skin);
     this.head.position.y = 1.62;
     g.add(this.head);
-    const hair = box(0.29, 0.1, 0.29, 0x241a14);
+    const hair = sphere(0.205, 0x241a14);
+    hair.scale.set(1.02, 0.58, 1.02);
     hair.position.y = 1.75;
     g.add(hair);
 
     this.armL = new THREE.Group();
     this.armL.position.set(-0.34, 1.42, 0);
-    const armLM = box(0.15, 0.58, 0.17, jacket);
+    const armLM = capsule(0.085, 0.4, jacket);
     armLM.position.y = -0.29;
     this.armL.add(armLM);
     g.add(this.armL);
 
     this.armR = new THREE.Group();
     this.armR.position.set(0.34, 1.42, 0);
-    const armRM = box(0.15, 0.58, 0.17, jacket);
+    const armRM = capsule(0.085, 0.4, jacket);
     armRM.position.y = -0.29;
     this.armR.add(armRM);
     g.add(this.armR);
 
     this.legL = new THREE.Group();
     this.legL.position.set(-0.14, 0.86, 0);
-    const legLM = box(0.18, 0.84, 0.21, pants);
+    const legLM = capsule(0.105, 0.62, pants);
     legLM.position.y = -0.42;
     this.legL.add(legLM);
     g.add(this.legL);
 
     this.legR = new THREE.Group();
     this.legR.position.set(0.14, 0.86, 0);
-    const legRM = box(0.18, 0.84, 0.21, pants);
+    const legRM = capsule(0.105, 0.62, pants);
     legRM.position.y = -0.42;
     this.legR.add(legRM);
     g.add(this.legR);

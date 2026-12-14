@@ -108,13 +108,13 @@ class Game {
       powerPreference: 'high-performance',
     });
     const dpr = window.devicePixelRatio || 1;
-    const cap = this.settings.quality === 'high' ? 2 : this.settings.quality === 'medium' ? 1.5 : 1;
+    const cap = this.settings.quality === 'high' ? 2.5 : this.settings.quality === 'medium' ? 1.75 : 1;
     this.renderer.setPixelRatio(Math.min(dpr, cap));
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.renderer.shadowMap.enabled = this.settings.quality !== 'low';
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.toneMappingExposure = 1.12;
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     this.scene = new THREE.Scene();

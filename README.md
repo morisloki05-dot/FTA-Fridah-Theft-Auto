@@ -12,7 +12,7 @@ An original open-world driving-and-crime sandbox that runs entirely in the brows
 
 **Play it in the browser right now:** <https://morisloki05-dot.github.io/FTA-Fridah-Theft-Auto/>
 
-**Option 1 — one file, zero setup.** Download [`FTA-Fridah-Theft-Auto-v1.0.0.html`](https://github.com/morisloki05-dot/FTA-Fridah-Theft-Auto/releases/download/v1.0.0/FTA-Fridah-Theft-Auto-v1.0.0.html) (or the copy in [`dist/`](dist/FTA-Fridah-Theft-Auto.html)) and double-click it. Everything — engine, models, textures, audio — is embedded in that single ~600 KB file, so it works offline.
+**Option 1 — one file, zero setup.** Download [`FTA-Fridah-Theft-Auto-v1.1.0.html`](https://github.com/morisloki05-dot/FTA-Fridah-Theft-Auto/releases/download/v1.1.0/FTA-Fridah-Theft-Auto-v1.1.0.html) (or the copy in [`dist/`](dist/FTA-Fridah-Theft-Auto.html)) and double-click it. Everything — engine, models, textures, audio — is embedded in that single ~600 KB file, so it works offline.
 
 **Option 2 — from the repo.** Clone it and open `index.html` in a browser. No build step is required because the compiled bundle is committed in `dist/`.
 
@@ -55,6 +55,7 @@ Gamepads are supported too: left stick to move, right stick to look, `RT` to fir
 - **Wanted system.** Stealing a car, hitting a pedestrian or firing a weapon raises your heat. Police cars spawn on nearby roads and chase; at three stars officers get out on foot and shoot. Break line of sight for long enough and the heat cools off.
 - **Weapons.** Fists, pistol and SMG with hitscan raycasts, tracers, sparks, magazines and reloading. Ammo, health, armour and cash pickups rotate in the world.
 - **Living streets.** Instanced pedestrians wander the pavements, panic when you draw a weapon, and get flung by cars. Traffic drives the grid and turns at junctions.
+- **Fourteen original vehicle classes.** Pony Hatch, Meridian, Vesper Coupe, Vandal 440, Volante, Vulcano GT, Colossus, Buckshot pickup, Courier van, Metro Line bus, Regent Stretch limousine, Fridah Cab taxi, Patrol Interceptor police cruiser and Mammoth Hauler box truck each have distinct proportions, handling, colors and body details. Rare supercars and limousines are parked around the plaza, while traffic is weighted by class.
 - **Day/night.** A six-minute cycle drives the sun, a gradient sky shader, fog, window emissives, street lamps and stars.
 - **Sound without assets.** The synthwave soundtrack, engine note, sirens, gunshots, crashes and UI blips are all synthesised live with the Web Audio API.
 

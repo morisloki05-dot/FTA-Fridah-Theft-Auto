@@ -274,7 +274,7 @@ export class Player {
       game.police.lastCrime = game.time;
       game.hud.notify('Car stolen', '#ffd166');
     }
-    game.hud.setCarName(car.type);
+    game.hud.setCarName(car.displayName || car.name || car.type);
   }
 
   exitCar(game) {

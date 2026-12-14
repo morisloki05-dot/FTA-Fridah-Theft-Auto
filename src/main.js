@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { World, CITY } from './world.js';
 import { Player } from './player.js';
-import { PedManager, Police, Car, CAR_COLORS } from './entities.js';
+import { PedManager, Police, Car, VEHICLES, randomVehicleType, vehicleColor } from './entities.js';
 import { Weapons } from './weapons.js';
 import { Missions } from './missions.js';
 import { HUD } from './hud.js';
@@ -23,6 +23,7 @@ class Game {
     this.state = 'boot';
     this.time = 0;
     this.cars = [];
+    this.vehicles = VEHICLES;
     this.stats = { kills: 0, missions: 0, won: false };
     this.camYaw = -Math.PI / 2;
     this.camPitch = 0.22;
@@ -55,6 +56,7 @@ class Game {
       docks: { x: this.world.roadCoord(9), z: this.world.roadCoord(9) },
       park: { x: this.world.roadCoord(3), z: this.world.roadCoord(3) },
       plaza: { x: this.world.roadCoord(5), z: this.world.roadCoord(5) },
+      dealership: { x: this.world.roadCoord(5) + 6.4, z: this.world.roadCoord(5) - 30 },
     };
     await step(48, 'Raising buildings…');
 
@@ -129,11 +131,28 @@ class Game {
   /* ---------------------------------------------------------------- spawns */
 
   _populate() {
-    const types = ['sedan', 'sedan', 'sedan', 'sports', 'van', 'taxi', 'taxi'];
+    // Showroom row by the downtown plaza: four supercars and two limousines
+    const lane = this.world.roadCoord(5) + 6.4;
+    const showroom = [
+      { type: 'supercar', color: 0xffc21e, x: lane, z: -11.5, rot: 0 },
+      { type: 'supercar', color: 0xd21f2c, x: lane, z: -18, rot: 0 },
+      { type: 'supercar', color: 0x8fe03a, x: lane, z: -24.5, rot: 0 },
+      { type: 'supercar', color: 0x22c7d6, x: lane, z: -31, rot: 0 },
+      { type: 'limo', color: 0x101014, x: lane, z: -41.5, rot: 0 },
+      { type: 'limo', color: 0xece9e2, x: lane, z: -50.5, rot: 0 },
+    ];
+    for (const d of showroom) {
+      const car = this.spawnCar(d.type, d.color, d.x, d.z, d.rot);
+      car.home = { x: d.x, z: d.z, rot: d.rot };
+    }
+
+    // Weighted mix of parked traffic (hatches, sedans and vans are common;
+    // supercars, limos and buses are rare).
     for (let i = 0; i < 34; i++) {
       const spot = this.world.randomCarSpot();
-      const t = pick(types);
-      this.spawnCar(t, t === 'taxi' ? 0xf2c81e : pick(CAR_COLORS), spot.x, spot.z, spot.rot);
+      if (showroom.some((d) => Math.hypot(d.x - spot.x, d.z - spot.z) < 7)) continue;
+      const t = randomVehicleType();
+      this.spawnCar(t, vehicleColor(t), spot.x, spot.z, spot.rot);
     }
     for (let i = 0; i < 50; i++) {
       const s = this.world.randomPedSpot();
@@ -142,7 +161,8 @@ class Game {
     // A little traffic
     for (let i = 0; i < 7; i++) {
       const p = this.world.randomRoadPoint(60, this.player ? this.player.pos.x : 0, this.player ? this.player.pos.z : 0);
-      const car = this.spawnCar('sedan', pick(CAR_COLORS), p.x, p.z, rand(0, Math.PI * 2));
+      const t = randomVehicleType();
+      const car = this.spawnCar(t, vehicleColor(t), p.x, p.z, rand(0, Math.PI * 2));
       car.ai = 'traffic';
       car.driver = 'ai';
     }
@@ -293,7 +313,7 @@ class Game {
     // Audio
     const car = p.car;
     if (car) {
-      this.audio.updateEngine(clamp(car.speed / 40, 0, 1), clamp(input.moveAxes().y, 0, 1), true);
+      this.audio.updateEngine(clamp(car.speed / 55, 0, 1), clamp(input.moveAxes().y, 0, 1), true);
     } else {
       this.audio.updateEngine(0, 0, false);
     }
@@ -347,7 +367,7 @@ class Game {
         const dx = b.pos.x - a.pos.x;
         const dz = b.pos.z - a.pos.z;
         const d2 = dx * dx + dz * dz;
-        const minD = 2.6;
+        const minD = Math.max(2.6, (a.spec.wid + b.spec.wid) / 2 + 0.7);
         if (d2 > minD * minD || d2 < 1e-6) continue;
         const d = Math.sqrt(d2);
         const nx = dx / d, nz = dz / d;
@@ -406,6 +426,7 @@ class Game {
     for (const car of this.cars) {
       if (car === p.car || car.missionCar) continue;
       if (car.ai === 'cop') continue;
+      if (car.home) continue;   // showroom cars stay put
       if (dist(car.pos.x, car.pos.z, p.pos.x, p.pos.z) > 340) {
         const spot = this.world.randomCarSpot(120, p.pos.x, p.pos.z);
         car.place(spot.x, spot.z, spot.rot || 0);
@@ -500,6 +521,7 @@ class Game {
       this.player.spawn(this.spawnPoint.x, this.spawnPoint.z, -Math.PI / 2);
       this.player.group.visible = false;
     }
+    this.hud.setCarName(null);
     this.menuT = 0;
   }
 
@@ -514,6 +536,7 @@ class Game {
     this.time = 0;
     this.player.spawn(this.spawnPoint.x, this.spawnPoint.z, -Math.PI / 2);
     this.player.group.visible = true;
+    this.hud.setCarName(null);
     this.player.health = 100;
     this.player.armor = 0;
     this.player.money = 0;
@@ -535,6 +558,15 @@ class Game {
     // Clear mission cars and place everything back
     for (const car of [...this.cars]) {
       if (car.missionCar) this.removeCar(car);
+    }
+    // Showroom cars return to their parking bays between games
+    for (const car of this.cars) {
+      if (!car.home) continue;
+      car.place(car.home.x, car.home.z, car.home.rot);
+      car.health = 100;
+      car.stolen = false;
+      car.driver = null;
+      car.bodyMat.color.setRGB(1, 1, 1);
     }
   }
 

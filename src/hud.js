@@ -153,6 +153,7 @@ export class HUD {
   }
 
   setCarName(name) {
+    if (!this.carName) return;
     this.carName.textContent = name ? name.toUpperCase() : '';
   }
 

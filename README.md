@@ -10,11 +10,15 @@ An original open-world driving-and-crime sandbox that runs entirely in the brows
 
 ## Play it
 
-**Option 1 — one file, zero setup.** Download [`dist/FTA-Fridah-Theft-Auto.html`](dist/FTA-Fridah-Theft-Auto.html) and double-click it. Everything (engine, models, textures, audio) is embedded in that single ~590 KB file, so it works offline.
+**Play it in the browser right now:** <https://morisloki05-dot.github.io/FTA-Fridah-Theft-Auto/>
+
+**Option 1 — one file, zero setup.** Download [`FTA-Fridah-Theft-Auto-v1.0.0.html`](https://github.com/morisloki05-dot/FTA-Fridah-Theft-Auto/releases/download/v1.0.0/FTA-Fridah-Theft-Auto-v1.0.0.html) (or the copy in [`dist/`](dist/FTA-Fridah-Theft-Auto.html)) and double-click it. Everything — engine, models, textures, audio — is embedded in that single ~600 KB file, so it works offline.
 
 **Option 2 — from the repo.** Clone it and open `index.html` in a browser. No build step is required because the compiled bundle is committed in `dist/`.
 
 **Option 3 — local server.** `npm run serve` and open <http://localhost:8000>.
+
+Every version is archived on the [releases page](https://github.com/morisloki05-dot/FTA-Fridah-Theft-Auto/releases), and the game is listed in the [Fridah Game Storage](https://github.com/morisloki05-dot/fridah-game-storage) catalog.
 
 Desktop Chrome, Edge, Firefox or Safari recommended. Touch controls appear automatically on phones and tablets.
 
